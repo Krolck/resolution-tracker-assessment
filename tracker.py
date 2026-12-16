@@ -8,7 +8,7 @@
 from datetime import date, timedelta, datetime
 
 from data import CHECKINS, GOALS, RAW_LOG, TODAY
-from check import MORE_CHECKINS
+from check import MORE_CHECKINS, MORE_GOALS, MORE_LOG
 
 def clean_datetimes(datetimes):
     clean_list = []
@@ -166,7 +166,7 @@ def clean_log(lines: list[str], goals, today):
         if not is_valid_date(command):
             command = convert_date(command)
             if not command:
-                print(command)
+                # print(command)
                 bad_lines.append(i+1)
                 continue
 
@@ -175,18 +175,29 @@ def clean_log(lines: list[str], goals, today):
         if (date_today - date_current).days < 0:
             bad_lines.append(i+1)
             continue
-        if resolution not in GOALS:
+        if resolution not in goals:
             bad_lines.append(i+1)
             continue
         checkins.append((command, resolution))
-    checkins.sort()
+
     return (checkins, bad_lines)
 
 
 # One row per resolution: (resolution, days, longest, current, unit).
 def report(lines, goals, today):
+    lines, bad_lines = clean_log(lines, goals, today)
+    lines = set(lines)
+    rows = []
     print(lines)
-    return None
+    for resolution, unit in goals.items():
+
+        days = len([line for line in lines if line[1] == resolution])
+        if unit == "daily":
+            longest, current = freeze_streaks(lines, resolution, today)
+        else:
+            longest, current = weekly_streaks(lines, resolution, unit, today)
+        rows.append((resolution, days, longest, current, "days" if unit == "daily" else "weeks"))
+    return list((sorted(rows, key=lambda v: (-v[1], v[0]))))
 
 
 if __name__ == "__main__":
@@ -195,4 +206,5 @@ if __name__ == "__main__":
     # print(daily_streaks(CHECKINS,"read",TODAY))
     # print(freeze_streaks(CHECKINS, "code", TODAY))
     # print(weekly_streaks(CHECKINS,"read",5,TODAY))
-    print(clean_log(RAW_LOG, GOALS, TODAY))
+    # print(clean_log(MORE_LOG, MORE_GOALS, TODAY))
+    print(report(MORE_LOG,MORE_GOALS,TODAY))
