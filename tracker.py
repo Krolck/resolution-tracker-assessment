@@ -188,7 +188,7 @@ def report(lines, goals, today):
     lines, bad_lines = clean_log(lines, goals, today)
     lines = set(lines)
     rows = []
-    print(lines)
+    # print(lines)
     for resolution, unit in goals.items():
 
         days = len([line for line in lines if line[1] == resolution])
@@ -207,4 +207,5 @@ if __name__ == "__main__":
     # print(freeze_streaks(CHECKINS, "code", TODAY))
     # print(weekly_streaks(CHECKINS,"read",5,TODAY))
     # print(clean_log(MORE_LOG, MORE_GOALS, TODAY))
-    print(report(MORE_LOG,MORE_GOALS,TODAY))
+    # print(report(MORE_LOG,MORE_GOALS,TODAY))
+    pass
