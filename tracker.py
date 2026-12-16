@@ -33,9 +33,9 @@ def daily_streaks(checkins, resolution, today):
     longest = current = 0
     if days_sorted:
         longest = current = 1
-    for prev_date, currrent_date in zip(days_sorted, days_sorted[1:]):
+    for prev_date, current_date in zip(days_sorted, days_sorted[1:]):
 
-        if (currrent_date - prev_date).days == 1:
+        if (current_date - prev_date).days == 1:
             current += 1
         else:
             current = 1
@@ -91,7 +91,36 @@ def freeze_streaks(checkins, resolution, today):
 # -------- Level 4 --------
 # (longest, current) streak of weeks in a row that met the goal.
 def weekly_streaks(checkins, resolution, per_week, today):
-    return None
+    days_sorted = sorted({convert_to_datetime(checkin[0]) for checkin in checkins if checkin[1] == resolution})
+
+    weeks = dict()
+    for date in days_sorted:
+        week = date.isocalendar().week
+        if week not in weeks:
+            weeks[week] = []
+        weeks[week].append(date)
+
+    longest = current = 0
+    clean_datetimes_list = clean_datetimes(days_sorted)
+    print(clean_datetimes_list)
+    print(weeks)
+    date_today = convert_to_datetime(today)
+    if weeks:
+        if len(next(iter(weeks.values()))) >= per_week:
+            longest = current = 1
+
+    for prev_week, (current_week, current_days) in zip(weeks.keys(), dict(list(weeks.items())[1:]).items()):
+        print(date_today.isocalendar().week,current_week )
+        if (current_week - prev_week > 1 ):
+            current = 0
+        if (len(current_days) >= per_week):
+            current += 1
+        elif date_today.isocalendar().week != current_week and (date_today - current_days[0]).days < 300:
+            current = 0
+        if current > longest:
+            longest = current
+
+    return (longest, current)
 
 
 # -------- Level 5 --------
@@ -109,4 +138,5 @@ if __name__ == "__main__":
     # Try your functions here.
     # print(days_done(CHECKINS, "read"))
     # print(daily_streaks(CHECKINS,"read",TODAY))
-    print(freeze_streaks(CHECKINS, "code", TODAY))
+    # print(freeze_streaks(CHECKINS, "code", TODAY))
+    print(weekly_streaks(CHECKINS,"read",5,TODAY))
