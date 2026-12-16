@@ -46,9 +46,28 @@ def daily_streaks(checkins, resolution, today):
 # -------- Level 3 --------
 # Same as Level 2, with one freeze per calendar month.
 def freeze_streaks(checkins, resolution, today):
+    days_sorted = sorted({convert_to_datetime(checkin[0]) for checkin in checkins if checkin[1] == resolution})
+    longest = current = 0
+    if days_sorted:
+        longest = current = 1
     
+    freeze_active = True
+    for prev_date, currrent_date in zip(days_sorted, days_sorted[1:]):
+        if currrent_date.month != prev_date.month:
+            freeze_active = True
+        if (currrent_date - prev_date).days == 1:
+            current += 1
+        elif not freeze_active:
+            current = 1
+        else:
+            freeze_active = False
+        if current > longest:
+            longest = current
+    date_today = convert_to_datetime(today)
 
-    return None
+    if days_sorted and (date_today - days_sorted[-1]).days > 1 : 
+        current = 0
+    return (longest, current)
 
 
 # -------- Level 4 --------
