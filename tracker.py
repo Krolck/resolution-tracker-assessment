@@ -147,26 +147,37 @@ def clean_log(lines: list[str], goals, today):
 
         new_line = line.split(",")
         if len(new_line) != 2:
-            bad_lines.append(i)
+            bad_lines.append(i+1)
             continue
 
         command = new_line[0].lower().strip()
         resolution = new_line[1].lower().strip()
 
         if command == "undo":
-            for i in range(len(checkins)-1, 0, -1):
-                checkin = checkins[i]
+            for j in range(len(checkins)-1, 0, -1):
+                checkin = checkins[j]
                 if checkin[1] == resolution:
-                    checkins.pop(i)
+                    checkins.pop(j)
                     break
+            else:
+                bad_lines.append(i+1)
             continue
 
         if not is_valid_date(command):
             command = convert_date(command)
             if not command:
                 print(command)
-                bad_lines.append(i)
+                bad_lines.append(i+1)
                 continue
+
+        date_today = convert_to_datetime(today)
+        date_current = convert_to_datetime(command)
+        if (date_today - date_current).days < 0:
+            bad_lines.append(i+1)
+            continue
+        if resolution not in GOALS:
+            bad_lines.append(i+1)
+            continue
         checkins.append((command, resolution))
     checkins.sort()
     return (checkins, bad_lines)
